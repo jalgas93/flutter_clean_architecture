@@ -8,6 +8,7 @@ import 'package:flutter_clean_architecture/app/router/observer/router_logging_ob
 import 'package:flutter_clean_architecture/app/theme/app_theme.dart';
 import 'package:flutter_clean_architecture/app/theme/bloc/app_theme_bloc.dart';
 import 'package:flutter_clean_architecture/arch/lifecycle%20/lifecycle_watcher_state.dart';
+import 'package:flutter_clean_architecture/core/bloc/bloc_providers.dart';
 import 'package:flutter_clean_architecture/generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
@@ -44,42 +45,43 @@ class _AppView extends StatelessWidget {
 
     return AppThemeProvider(
       theme: appTheme,
-      child: MaterialApp.router(
-        theme: ThemeTemplate().themeData(appTheme: appTheme),
+      child: MultiBlocProvider(
+        providers: BlocProviders.providers,
+        child: MaterialApp.router(
+          theme: ThemeTemplate().themeData(appTheme: appTheme),
 
-        routerConfig: appRouter.config(
-          navigatorObservers: () => [
-              GetIt.I.get<RouterLoggingObserver>(),
+          routerConfig: appRouter.config(
+            navigatorObservers: () => [GetIt.I.get<RouterLoggingObserver>()],
+          ),
+
+          localizationsDelegates: const [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            DefaultCupertinoLocalizations.delegate,
           ],
+          supportedLocales: const [Locale('en')],
+          locale: const Locale('ru'),
+
+          debugShowCheckedModeBanner:
+              appEnvironment.debugOptions.debugShowCheckedModeBanner,
+
+          showPerformanceOverlay:
+              appEnvironment.debugOptions.showPerformanceOverlay,
+
+          debugShowMaterialGrid:
+              appEnvironment.debugOptions.debugShowMaterialGrid,
+
+          checkerboardRasterCacheImages:
+              appEnvironment.debugOptions.checkerboardRasterCacheImages,
+
+          checkerboardOffscreenLayers:
+              appEnvironment.debugOptions.checkerboardOffscreenLayers,
+
+          showSemanticsDebugger:
+              appEnvironment.debugOptions.showSemanticsDebugger,
         ),
-
-        localizationsDelegates: const [
-          S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          DefaultCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('en')],
-        locale: const Locale('ru'),
-
-        debugShowCheckedModeBanner:
-            appEnvironment.debugOptions.debugShowCheckedModeBanner,
-
-        showPerformanceOverlay:
-            appEnvironment.debugOptions.showPerformanceOverlay,
-
-        debugShowMaterialGrid:
-            appEnvironment.debugOptions.debugShowMaterialGrid,
-
-        checkerboardRasterCacheImages:
-            appEnvironment.debugOptions.checkerboardRasterCacheImages,
-
-        checkerboardOffscreenLayers:
-            appEnvironment.debugOptions.checkerboardOffscreenLayers,
-
-        showSemanticsDebugger:
-            appEnvironment.debugOptions.showSemanticsDebugger,
       ),
     );
   }

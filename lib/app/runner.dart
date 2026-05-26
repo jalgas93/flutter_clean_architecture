@@ -1,12 +1,14 @@
 import 'dart:async';
-import 'dart:async' as BlocOverrides;
 
+import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_clean_architecture/app/app_environment.dart';
 import 'package:flutter_clean_architecture/app/runner.config.dart';
 import 'package:flutter_clean_architecture/app/template_app.dart';
 import 'package:flutter_clean_architecture/arch/key_value_store_migrator/key_value_store.dart';
 import 'package:flutter_clean_architecture/arch/key_value_store_migrator/key_value_store_migrator.dart';
+import 'package:flutter_clean_architecture/core/bloc/app_bloc_observer.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:logger/logger.dart';
@@ -18,18 +20,18 @@ import 'package:logger/logger.dart';
   asExtension: false,
   ignoreUnregisteredTypes: [AppEnvironment],
 )
-Future<void> run(AppEnvironment appEnvironment) async {
+Future<void> run({required AppEnvironment appEnvironment}) async {
   await initializeFlutterPluginsAndDependencies(appEnvironment: appEnvironment);
   runZonedGuarded(
     () {
-      BlocOverrides.runZoned(
-        () => runApp(TemplateApp(appEnvironment: appEnvironment)),
-        //  blocObserver: blocObserver,
-      );
+      if (kDebugMode) {
+        Bloc.observer = GetIt.I<AppBlocObserver>();
+      }
+      runApp(TemplateApp(appEnvironment: appEnvironment));
     },
     (error, stackTrace) {
       GetIt.I.get<Logger>().e(
-        'Critical Error:',
+        'Critical Error',
         error: error,
         stackTrace: stackTrace,
       );
@@ -51,18 +53,22 @@ Future<void> initializeFlutterPluginsAndDependencies({
 
   //================================= DB =================================
   // Производим миграции [KeyValueStore]
-  await GetIt.I.get<KeyValueStore>().init();
-  await GetIt.I.get<KeyValueStoreMigrator>().migrate();
+  await _runMigrations();
+}
 
+Future<void> _runMigrations() async {
+  final keyValueStore = GetIt.I.get<KeyValueStore>();
+  final migrator = GetIt.I.get<KeyValueStoreMigrator>();
+
+  await keyValueStore.init();
+  await migrator.migrate();
 }
 
 Future<void> configureDependencies({
   required AppEnvironment appEnvironment,
 }) async {
-  GetIt.I.registerSingleton<AppEnvironment>(appEnvironment);
+  final getIt = GetIt.instance
+    ..registerSingleton<AppEnvironment>(appEnvironment);
 
-  $initGetIt(
-    GetIt.instance,
-    environment: appEnvironment.buildType.getItEnvironmentKey,
-  );
+  $initGetIt(getIt, environment: appEnvironment.buildType.getItEnvironmentKey);
 }

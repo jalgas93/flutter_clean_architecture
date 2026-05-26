@@ -15,7 +15,7 @@ void main() async {
   final enableLogs = appLogLevel != AppLogLevel.nothing;
 
   await run(
-    AppEnvironment(
+    appEnvironment: AppEnvironment(
       buildType: buildType,
       debugOptions: const DebugOptions(
         debugShowCheckedModeBanner: buildType == BuildType.debug,

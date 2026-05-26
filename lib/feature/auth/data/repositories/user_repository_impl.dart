@@ -2,7 +2,9 @@ import 'package:flutter_clean_architecture/feature/auth/data/mappers/user_mapper
 import 'package:flutter_clean_architecture/feature/auth/data/services/user_service.dart';
 import 'package:flutter_clean_architecture/feature/auth/domain/entities/user.dart';
 import 'package:flutter_clean_architecture/feature/auth/domain/repositories/user_repository.dart';
+import 'package:injectable/injectable.dart';
 
+@Injectable(as: UserRepository)
 class UserRepositoryImpl implements UserRepository {
   final UserService _userService;
 
